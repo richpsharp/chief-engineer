@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" stroke-linejoin="round">
+  <title>MR-38 Morrow • longitudinal section</title>
+  <desc>Fixed structure. The game draws equipment, lights, measurements and service routes on top.</desc>
+  <g id="pressure-hull" stroke="#8dc5da" fill="#12354b">
+    <path stroke-width="2.2" d="M140 366H242L292 333 396 324 471 277 585 263 632 230H983L1062 257 1147 313 1256 350 1343 383 1377 409V469L1342 490 1259 499 1160 573H1111L1033 650 986 662H567L507 631 459 592 328 566 277 516 225 506H141Z"/>
+    <path fill="#081828" stroke="#447997" d="M151 372H259L307 342 408 333 482 288 602 274 639 237H982L1063 266 1145 322 1253 357 1344 395 1368 415V459L1335 481 1254 492 1157 565H1101L1029 642 980 653H570L514 621 465 584 331 559 285 509 225 496H151Z"/>
+  </g>
+  <g id="aerials-and-bridge" fill="#295370" stroke="#8dc5da">
+    <path d="M612 230L649 213H811L823 230Z M880 230L895 217H975L1036 237V248L982 230Z"/>
+    <path fill="none" stroke-width="2" d="M710 203V165M728 172L704 187"/>
+    <path fill="none" stroke="#447997" d="M730 204V183M685 204L710 184M710 172H732"/>
+    <path fill="#12354b" stroke="#447997" d="M674 204h99v8h-99zM696 193h29v9h-29z"/>
+    <path fill="#081828" stroke="none" d="M650 219h7v5h-7z M661 219h7v5h-7z M672 219h7v5h-7z M683 219h7v5h-7z M694 219h7v5h-7z M705 219h7v5h-7z M716 219h7v5h-7z M727 219h7v5h-7z M738 219h7v5h-7z M749 219h7v5h-7z M760 219h7v5h-7z M771 219h7v5h-7z M782 219h7v5h-7z"/>
+    <path fill="#55e4d4" stroke="none" d="M898 221h5v3h-5z M906 221h5v3h-5z M914 221h5v3h-5z M922 221h5v3h-5z M930 221h5v3h-5z M938 221h5v3h-5z M946 221h5v3h-5z M954 221h5v3h-5z M962 221h5v3h-5z"/>
+    <circle cx="710" cy="164" r="2.2" fill="#ffbe6b" stroke="none"/>
+  </g>
+  <g id="engine-shroud" fill="#12354b" stroke="#8dc5da">
+    <path d="M278 341L294 290 326 276 399 275 431 292 390 321Z"/>
+    <path fill="none" stroke="#447997" stroke-width="3" d="M295 293l-8 32 M307 293l-8 31.6 M319 293l-8 31.2 M331 293l-8 30.8 M343 293l-8 30.4 M355 293l-8 30 M367 293l-8 29.6 M379 293l-8 29.2"/>
+    <path fill="#295370" stroke="#447997" d="M249 377L276 350 414 334 505 285 586 276 553 300 417 352 335 380Z"/>
+    <path fill="none" stroke="#447997" d="M127 350h98M127 523h98"/>
+  </g>
+  <g id="bow-and-docking-socket" fill="#12354b" stroke="#8dc5da">
+    <path fill="#295370" d="M1128 311L1266 347 1351 377 1384 398V412L1312 391 1255 369 1166 357Z"/>
+    <path d="M1155 563L1256 487 1330 480 1384 457V476L1334 506 1268 514 1199 563Z"/>
+    <path fill="none" stroke="#447997" stroke-width="3" d="M1204 545h24 M1219 535h24 M1234 525h24 M1249 515h24 M1264 505h24"/>
+    <rect x="1303" y="411" width="81" height="47" fill="#295370"/>
+    <rect x="1338" y="416" width="59" height="37" fill="#081828" stroke="#447997"/>
+    <path stroke="none" fill="#8dc5da" d="M1344 417h3v35h-3z M1352 417h3v35h-3z M1360 417h3v35h-3z M1368 417h3v35h-3z M1376 417h3v35h-3z M1384 417h3v35h-3z"/>
+    <rect x="1393" y="407" width="8" height="55" stroke="#d0e7e9"/>
+    <rect x="1398" y="421" width="9" height="27" fill="#447997"/>
+    <path stroke="#447997" d="M1181 366L1257 369 1300 387H1200Z"/>
+    <path fill="#55e4d4" stroke="none" d="M1205 376h6v4h-6z M1215 376h6v4h-6z M1225 376h6v4h-6z M1235 376h6v4h-6z M1245 376h6v4h-6z M1255 376h6v4h-6z"/>
+  </g>
+  <g id="cargo-keel" fill="#12354b" stroke="#8dc5da">
+    <path d="M515 633L575 653H995L1042 636 1015 668 982 683H607L556 669Z"/>
+    <path stroke="#447997" fill="none" d="M598 660l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16l10 16 10-16"/>
+    <path fill="none" stroke="#295370" d="M598 660v16 M618 660v16 M638 660v16 M658 660v16 M678 660v16 M698 660v16 M718 660v16 M738 660v16 M758 660v16 M778 660v16 M798 660v16 M818 660v16 M838 660v16 M858 660v16 M878 660v16 M898 660v16 M918 660v16 M938 660v16 M958 660v16"/>
+    <path fill="#295370" d="M598 678h55v10h-55z M592 695h69v5h-69z M935 678h55v10h-55z M929 695h69v5h-69z"/>
+    <path stroke="#447997" d="M609 689h32v7h-32z M946 689h32v7h-32z M271 503h25v6h-25z M1132 503h25v6h-25z"/>
+    <path d="M282 514L327 559 473 585 485 600 329 584 270 543Z"/>
+    <path fill="#447997" stroke="none" d="M328 572h7v4h-7z M340 572h7v4h-7z M352 572h7v4h-7z M364 572h7v4h-7z M376 572h7v4h-7z M388 572h7v4h-7z M400 572h7v4h-7z M412 572h7v4h-7z"/>
+  </g>
+  <g id="deck-boundaries" fill="#081828" stroke="#447997">
+    <path id="command" d="M608 275L644 244H978L1046 266 1105 307H608Z"/>
+    <path id="habitation" d="M305 374L426 333 520 311H1088L1216 365V378H305Z"/>
+    <path id="engineering" d="M239 383H1250L1308 409V464L1254 486H236Z"/>
+    <path id="services" d="M301 491H1244L1153 565H415L343 548Z"/>
+    <path id="cargo" d="M467 571H1086L1020 641H568Z"/>
+  </g>
+  <g id="deck-plates" fill="#295370">
+    <rect x="608" y="308" width="497" height="4"/>
+    <path stroke="#8dc5da" d="M608 308H1105"/>
+    <path stroke="#12354b" stroke-dasharray="10 8" stroke-width="2" d="M614 310H1103"/>
+    <rect x="259" y="380" width="971" height="4"/>
+    <path stroke="#8dc5da" d="M259 380H1230"/>
+    <path stroke="#12354b" stroke-dasharray="10 8" stroke-width="2" d="M265 382H1228"/>
+    <rect x="259" y="487" width="990" height="4"/>
+    <path stroke="#8dc5da" d="M259 487H1249"/>
+    <path stroke="#12354b" stroke-dasharray="10 8" stroke-width="2" d="M265 489H1247"/>
+    <rect x="418" y="567" width="679" height="4"/>
+    <path stroke="#8dc5da" d="M418 567H1097"/>
+    <path stroke="#12354b" stroke-dasharray="10 8" stroke-width="2" d="M424 569H1095"/>
+    <rect x="567" y="644" width="457" height="4"/>
+    <path stroke="#8dc5da" d="M567 644H1024"/>
+    <path stroke="#12354b" stroke-dasharray="10 8" stroke-width="2" d="M573 646H1022"/>
+  </g>
+  <g id="bulkheads" fill="#12354b" stroke="#447997">
+    <path d="M742 246h6V279h-6z M742 301h6v4h-6z"/>
+    <path d="M589 314h6V352h-6z M589 374h6v4h-6z"/>
+    <path d="M455 388h6V458h-6z M455 480h6v4h-6z"/>
+    <path d="M547 388h6V458h-6z M547 480h6v4h-6z"/>
+    <path d="M993 387h6V458h-6z M993 480h6v4h-6z"/>
+    <path d="M1117 387h6V458h-6z M1117 480h6v4h-6z"/>
+    <path d="M625 494h6V538h-6z M625 560h6v4h-6z"/>
+    <path d="M777 573h6V614h-6z M777 636h6v4h-6z"/>
+    <path stroke="#55e4d4" d="M741 279h8M588 352h8M454 458h8M546 458h8M992 458h8M1116 458h8M624 538h8M776 614h8"/>
+  </g>
+  <g id="lift-shaft" fill="#12354b" stroke="#447997">
+    <rect x="857" y="242" width="40" height="399" stroke="#8dc5da"/>
+    <rect x="864" y="245" width="26" height="393" fill="#081828"/>
+    <path fill="none" stroke-width="5" stroke-dasharray="1 11" d="M866.5 250v389 M887.5 250v389"/>
+    <path d="M861 269h32v25h-32z M877 270v23 M867 298h20"/>
+    <path d="M861 338h32v25h-32z M877 339v23 M867 367h20"/>
+    <path d="M861 427h32v25h-32z M877 428v23 M867 456h20"/>
+    <path d="M861 522h32v25h-32z M877 523v23 M867 551h20"/>
+    <path d="M861 600h32v25h-32z M877 601v23 M867 629h20"/>
+    <path stroke="#55e4d4" d="M867 265h20M867 334h20M867 423h20M867 518h20M867 596h20"/>
+  </g>
+</svg>
