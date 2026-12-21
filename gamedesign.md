@@ -2,6 +2,12 @@
 
 The chief engineer’s job is to keep a ship safe, make it perform well and use its resources efficiently. She wants to explore. Her career grows through what she learns to make a ship do.
 
+## Morrow · Equipment inspector schematic
+
+**Keep for playtesting** — Give machines stable grid positions and give cables finer tracks between them. Try angled exits and well-separated crossings before moving neighbouring equipment. Keep the physical ship and its routing independent of the drawing.
+
+The [routing rules and next playable check](docs/schematic-routing.md) record the decision. In the [interactive Pump 12 study](docs/pump-routing.html), one additional bridge shortened the schematic run by 21% while preserving all 24 machine positions and 29 other cable paths. The compact inspector still needs an in-game trial.
+
 ## 2026-12-17 — Outfitting a ship for a mission
 
 **Current focus** — Test [mission requirements in the editor](#mission-requirements-in-the-editor) using the existing refit. Travel, payment and career progression remain open.

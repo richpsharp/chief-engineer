@@ -1,0 +1,576 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Morrow • Pump 12 routing trial</title><meta name=viewport content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;background:#030d14;color:#e9f2ef;font-family:'Segoe UI',sans-serif}main{max-width:min(1760px,calc((100dvh - 114px)*1.666667));margin:auto}svg{display:block;width:100%;user-select:none}svg text{font-family:Bahnschrift,'Segoe UI',sans-serif}text.num{font-family:Consolas,monospace}text.k{font-family:Consolas,monospace;letter-spacing:1.4px;font-weight:bold}g[role=button]{outline:none;cursor:pointer}g[role=button]:is(:focus-visible,:hover) .wash{opacity:.12}g[role=button]:is(:focus-visible,:hover) .link{text-decoration:underline}g[role=button]:is(:hover,:focus-visible) .sense{stroke:#efffff;opacity:.13}g[role=button]:focus-visible .wash{opacity:.22;stroke:white;stroke-width:3}nav{background:#e9e8de;color:#1a3039;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 18px;font:14px Bahnschrift,'Segoe UI',sans-serif}button,select{font:inherit;padding:8px 7px;background:transparent;border:1px solid #98a5a4;color:inherit;cursor:pointer}button:hover,button:focus-visible,button[aria-pressed=true]{background:#163641;color:white}nav b{font:700 13px Consolas,monospace;letter-spacing:1px;margin-right:auto}footer{color:#aac2cf;font:15px/1.5 'Segoe UI',sans-serif;padding:10px 18px;max-width:1400px}body.plate nav,body.plate footer{display:none}body.plate main{max-width:none}body.plate{overflow:hidden}#frame{background:#061620} 
+@media(max-width:1380px){nav{gap:4px;font-size:13px;padding:6px}nav b{display:none}button,select{padding:7px 6px}}@media(max-height:755px),(max-width:920px){main{max-width:none}}body.plate main{max-width:none}button:disabled{opacity:.45;cursor:default}nav{gap:5px}nav b{margin-right:10px}footer{margin:auto}svg{touch-action:manipulation}svg .link{cursor:pointer}svg [data-go]:hover .nodeface{stroke:#f2fefb} .t{text-decoration:none}#proof{border-color:#467479} @media(max-width:1150px){nav b{display:none}nav{gap:3px}} </style><main>
+<nav><b>PUMP 12</b><button data-step="0">1 · Balanced</button><button data-step="1">2 · Allow freely</button><button data-step="2">3 · Centre lane</button><button data-step="3">4 · Revised</button><span style="flex:1"></span><button id="feed">Inspect 31</button><button id="pump">Trace 30 → 12</button><button id="ghost">Old path</button><button id="compare">Compare</button></nav><div id="frame"></div><footer id="caption"></footer></main><script>(()=>{
+const fuelCol='#ffa3bd'; const F='#f1f2e7',base='#061620',deep='#081c27',paper='#102934',line='#31515f',dim='#91b0bd',dim2='#668592',mint='#60e2c5',power='#ffc16f',hot='#7bc8ff',bad='#ff887a',violet='#cbb6ff';
+let state='warm',id=20,edge='send',view=0,historyList=[],plate=0
+const defs=`<defs>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#15313e" stroke-width="1" fill="none"/></pattern>
+<pattern id="mesh" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="#365666" stroke-width="1.4"/></pattern>
+<linearGradient id="casting" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#54788a"/><stop offset=".16" stop-color="#284654"/><stop offset="1" stop-color="#132b38"/></linearGradient>
+<linearGradient id="steel" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#c6dae0"/><stop offset=".15" stop-color="#789da9"/><stop offset=".35" stop-color="#354f5a"/><stop offset=".77" stop-color="#183442"/><stop offset=".9" stop-color="#587686"/><stop offset="1" stop-color="#263d4a"/></linearGradient>
+<linearGradient id="coil" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ad6646"/><stop offset=".2" stop-color="#ffcd8f"/><stop offset=".44" stop-color="#b57645"/><stop offset=".88" stop-color="#633b2d"/><stop offset="1" stop-color="#f2aa65"/></linearGradient>
+</defs>`
+const txt=(x,y,s,z=18,c=F,a='start',k='')=>`<text x="${x}" y="${y}" font-size="${z}" fill="${c}" text-anchor="${a}" class="${k}">${s}</text>`
+const no=(x,y,s,z=18,c=F,a='start')=>txt(x,y,s,z,c,a,'num')
+const lab=(x,y,s,c=dim,z=14,a='start')=>txt(x,y,s,z,c,a,'k')
+const rect=(x,y,w,h,c,s='none',r=0,cl='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" stroke="${s}" ${cl}/>`
+const path=(d,c,w=1,f='none',extra='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="${f}" ${extra}/>`
+const L=(x,y,a,b,c=line,w=1)=>path('M'+x+' '+y+'L'+a+' '+b,c,w)
+const dot=(x,y,r,c,s='none',w=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${s}" stroke-width="${w}"/>`
+const g=(x,y,k,q='')=>`<g transform="translate(${x},${y}) ${q}">${k}</g>`
+const hit=(x,y,w,h,cmd,title,art)=>`<g tabindex="0" role="button" aria-label="${title}" data-go="${cmd}"><title>${title}</title>${rect(x,y,w,h,'#e0ffff','none',3,'class="wash" opacity="0"')}${art}</g>`
+const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+const screw=(x,y)=>dot(x,y,3,base,'#7291a0')+L(x-1.3,y+1.3,x+1.3,y-1.3,dim)
+const stroke=(d,c,w=7)=>path(d,'#06151e',w+4)+path(d,c,w)+path(d,'#112838',w*.49)
+const ferrule=(x,y,r=0)=>g(x,y,rect(-10,-8,20,16,'url(#steel)',dim,2)+rect(-6,-10,3,20,dim)+rect(3,-10,3,20,dim),'rotate('+r+')')
+const arrow=(x,y,deg,c,b=true,s=1)=>g(x,y,path('M-6 -6L4 0L-6 6Z',c,1.5,b?c:base),'rotate('+deg+') scale('+s+')')
+function casting(w,h){
+ let a=w/2,b=h/2
+ return path(`M${9-a} -${b}H${a-9}l9 9V${b-9}l-9 9H${9-a}l-9 -9V${9-b}Z`,'#94b0b9',1.4,'url(#casting)')+rect(-a+7,-b+7,w-14,h-14,base,line,3)+rep(4,i=>screw((i%2?1:-1)*(a-8),(i<2?1:-1)*(b-8)))
+}
+function pickup(){
+ let s=casting(192,128)
+ for(let i of [-1,1]){
+  s+=rect(-82,42*i-6,164,12,'url(#steel)',dim2,1)
+  s+=L(-73,42*i,73,42*i,i<0?mint:hot,3)
+  s+=rect(i*87-5,-37,10,74,'url(#mesh)',line)
+  for(let j of [-1,1])s+=ferrule(i*94,j*42)
+ }
+ s+=rect(-80,-31,160,62,'url(#steel)',dim,5)
+ s+=rep(2,j=>g(j?50:-50,0,rect(-24,-34,48,68,'#472e22',power,2)+rep(8,i=>rect(-22+i*5.8,-35,4,70,'url(#coil)','#622e18',1))+rect(-27,-36,4,72,'url(#steel)',dim)+rect(23,-36,4,72,'url(#steel)',dim)))
+ s+=dot(0,0,38,deep,dim,2)+dot(0,0,33,'url(#casting)',line)+rep(12,i=>g(0,0,rect(-3,-31,6,9,'#b4ced3'),'rotate('+30*i+')'))+dot(0,0,21,base,mint,1.5)+dot(0,0,15,paper,dim2)+rep(6,i=>g(0,0,path('M0 -4L-4 -13L4 -13Z',mint,1,mint),'rotate('+60*i+')'))+dot(0,0,5,F)
+ return s
+}
+function panel(n){
+ let s=casting(126,102)
+ s+=rect(-45,-34,90,68,'#0b202b',line)+rep(2,i=>rect(-40,i?21:-26,80,5,'url(#coil)'))
+ for(let i=0;i<4;i++){
+  let x=-33+22*i
+  s+=rect(x-8,-16,16,32,'url(#steel)',dim2,1)+rect(x-6,-12,12,24,base)+rect(x-4,-9,8,10,(!powered(n,i))?dim2:power)+rect(x-4,6,8,3,'#628494')
+  s+=L(x,-21,x,-16,power,2)+L(x,16,x,21,power,2)
+ }
+ s+=rep(8,i=>L(-31+9*i,39,-27+9*i,39,dim2,2))
+ for(let v of [-1,1])s+=ferrule(61*v,0)+ferrule(0,v*51,90)
+ return s
+}
+function divider(){
+ let s=casting(116,100)
+ for(let i=0;i<4;i++)s+=g(0,0,stroke('M0 0H51',mint,11)+ferrule(i%2?49:58,0),'rotate('+90*i+')')
+ return s+dot(0,0,35,'url(#steel)',dim,2)+dot(0,0,29,deep,dim)+rep(8,i=>g(0,0,dot(0,-25,1.8,dim),'rotate('+45*i+')'))+dot(0,0,20,paper,mint,2)+path('M-17 0H16M0 0V16',mint,6)+dot(0,0,8,'url(#steel)',F)
+}
+function manifold(){
+ let s=casting(120,86)
+ for(let i=0;i<3;i++)s+=stroke('M'+(-36+36*i)+' -54v42q0 16 16 16H48',hot,10)+ferrule(-36+36*i,-40,90)
+ s+=rect(-55,-12,115,33,'url(#steel)',dim,8)+L(-50,-6,50,-6,hot,3)+rep(3,i=>g(-36+36*i,4,dot(0,0,13,base,dim,2)+dot(0,0,9,'#264f65',hot,1.6)+L(-5,5,5,-5,F,2)))+stroke('M32 20V53',hot,12)+ferrule(32,44,90)
+ return s
+}
+function drive(){
+ let s=rect(-73,-31,138,62,'url(#casting)',dim,4)+rect(-71,-21,134,42,base,line)
+ s+=path("M-50 -16L-84 -32V32L-50 16Z",dim,3,'url(#steel)')+L(-80,-25,-80,25,mint,5)
+ s+=rect(-58,-10,125,20,'url(#steel)',dim)+L(-60,0,64,0,mint,6)
+ for(let i=0;i<6;i++)s+=rect(-54+i*18,-35,9,70,'url(#steel)',dim,1)+L(-51+i*18,-30,-51+i*18,30,mint,2)
+ return s+ferrule(67,0)+ferrule(9,35,90)
+}
+function pump(){
+ return casting(121,85)+ferrule(-59,0)+ferrule(60,0)+rep(4,i=>rect(-47+i*9,-26,5,52,'url(#steel)',dim))+dot(13,0,36,'url(#steel)',dim,2)+dot(13,0,30,base,dim)+rep(5,i=>g(13,0,path("M0 -4Q-15 -23 1 -27L7 -7Z",power,1,power),'rotate('+i*72+')'))+dot(13,0,8,'url(#steel)',dim)
+}
+function generator(){
+ let s=casting(154,102)+rect(-66,-32,132,64,'url(#steel)',dim,4)
+ for(let i=0;i<4;i++)s+=g(-48+i*32,0,rect(-13,-35,26,70,base,'#b8cdd1',3)+rect(-8,-29,16,58,'url(#casting)',dim2)+rep(6,j=>rect(-6,-20+j*8,12,4,j<3?'#87e2ce':'#40818b')))
+ return s+ferrule(-75,0)+ferrule(75,0)+ferrule(19,-48,90)
+}
+function tank(){
+ return rect(-75,-35,150,70,'url(#steel)',dim,33)+rect(-56,-24,112,48,deep,dim2,3)+rep(8,i=>rect(-47+i*12,-15,8,30,fuelCol))+ferrule(-73,0)+L(-55,-33,-55,33,dim,4)+L(55,-33,55,33,dim,4)
+}
+function glyph(n){
+ const type=snapshot[n].kind,utility=(a,s=.4)=>g(0,0,a,'scale('+s+')')
+ switch(type){
+ case 'aux':return utility(generator())
+ case 'pump':return utility(pump(),.46)
+ case 'drive':return utility(drive(),.43)
+ case 'tank':return utility(tank())
+ case 'manifold':return utility(manifold(),.44)
+ case 'junction':return utility(panel(n),.39)
+ case 'pickup':return utility(pickup(),.33)
+ case 'plasma_tap':return utility(divider(),.42)
+ case 'air':return utility(casting(108,88)+dot(0,0,36,base,dim,2)+rep(5,i=>g(0,0,path('M0 0L-12 -28Q12 -34 8 -10Z',mint,1,mint),'rotate('+i*72+')'))+dot(0,0,8,'url(#steel)',F),.47)
+ case 'fins':return utility(casting(150,78)+rep(11,i=>rect(-62+i*12,-37,5,74,'url(#steel)',dim))+L(-60,-16,60,-16,hot,3)+L(-60,16,60,16,hot,3))
+ case 'chamber':return utility(casting(119,94)+dot(0,0,43,'url(#steel)',dim)+dot(0,0,35,base,dim)+rep(12,i=>g(0,0,rect(-3,-32,6,12,'url(#coil)'),'rotate('+i*30+')'))+dot(0,0,14,power,mint,3),.47)
+ case 'field':return utility(casting(121,78)+rep(5,i=>rect(-44+20*i,-40,10,80,'url(#steel)',violet,2))+rep(3,i=>L(-55,-17+i*17,55,-17+i*17,violet,5)))
+ case 'injector':return utility(casting(128,80)+rep(3,i=>rect(-43+i*32,-39,22,65,'url(#steel)',dim,6)+dot(-32+i*32,2,9,power,F)))
+ default:return utility(casting(124,85)+dot(0,0,35,deep,dim)+L(-38,0,38,0,mint,4)+L(0,-33,0,33,mint,4)+dot(0,0,17,deep,mint,3)+dot(0,0,7,F))
+ }
+}
+const states=[{"ship":[0.5,56.6509116138538,76.5840234888045,8.97204336513993,6,9,100,111.951522074552,49.311286093615],"p":{"1":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"helm","kw":5,"output":9,"pins":{"power_in":[22,"feed","power_in","a_power_out",14.575,0.932075032040079,null,1]},"rate":0,"row":0,"temp":21,"want":5},"2":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"air","kw":4,"output":6,"pins":{"power_in":[22,"feed","power_in","b_power_out",23.0214997558594,0.896774527204503,null,1]},"rate":0,"row":0,"temp":21,"want":4},"3":{"cool":1.89466976973147,"health":1,"heat":2.03790203380844,"ignition":0,"kg_h":2.76171194187648,"kind":"aux","kw":13.8085597093824,"output":0,"pins":{"hot_out":[25,"loop","hot_out","a_hot_in",37.259,0.541193801439115,null,1],"hydrogen_in":[27,"fuel","hydrogen_in","a_hydrogen_out",4.47174590873718,0.97813025027559,null,1],"power_out":[29,"feed","power_in","power_out",11.5938144950867,0.945207214479533,null,1]},"rate":-0.0208815733195088,"row":1,"temp":28.1152081044612,"want":0},"4":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"bunk","kw":0,"output":0,"pins":{},"rate":0,"row":1,"temp":21,"want":0},"5":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"bunk","kw":0,"output":0,"pins":{},"rate":0,"row":1,"temp":21,"want":0},"6":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"bunk","kw":0,"output":0,"pins":{},"rate":0,"row":1,"temp":21,"want":0},"7":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"air","kw":2,"output":3,"pins":{"power_in":[22,"feed","power_in","c_power_out",20.6894997558594,0.906250638210031,null,1]},"rate":0,"row":1,"temp":21,"want":2},"8":{"cool":4.17918915831829,"health":1,"heat":6.43924077328315,"ignition":0,"kind":"drive","kw":23.5,"output":9,"pins":{"hot_out":[24,"loop","hot_out","b_hot_in",20.487362449646,0.719807726175826,null,1],"power_in":[30,"feed","power_in","b_power_out",14.3419992675781,0.905402339545842,null,1]},"rate":0.401041625402861,"row":2,"temp":49.311286093615,"want":23.5},"9":{"cool":7.79082988948604,"health":0.48,"heat":0,"ignition":0,"kind":"pump","kw":5,"output":0,"pins":{"hot_in":[24,"loop","hot_out","hot_in",10.5859995117188,0.832546583248681,null,1],"power_in":[30,"feed","power_in","a_power_out",11.713,0.944675102615333,null,1],"radiator_out":[11,"loop","radiator_out","radiator_in",15.6279997558594,0.695334756749505,null,1]},"rate":0,"row":2,"temp":21,"want":5},"10":{"cool":2.90724556050789,"health":1,"heat":5.23169674799401,"ignition":0,"kind":"chamber","kw":42.8423519044714,"output":0,"pins":{"field_in":[19,"reactor","field_out","field_in",8.268,0.8402203393818,null,1],"fuel_in":[18,"reactor","fuel_out","fuel_in",28.0299997558594,0.641268579131763,null,1],"hot_out":[24,"loop","hot_out","a_hot_in",14.1439997558594,0.788186040008431,null,1],"plasma_out":[26,"reactor","plasma_in","plasma_out",8.851,0.889747792090854,null,1]},"rate":0.48863487798395,"row":2,"temp":38.9861019671964,"want":0},"11":{"cool":7.79082988948604,"health":1,"heat":0,"ignition":0,"kind":"fins","kw":0,"output":0,"pins":{"radiator_in":[9,"loop","radiator_out","radiator_in",15.6279997558594,0.695334756749505,null,1]},"rate":0,"row":3,"temp":21,"want":0},"12":{"cool":2.83264896529737,"health":1,"heat":0,"ignition":0,"kind":"pump","kw":3.5,"output":0,"pins":{"hot_in":[25,"loop","hot_out","hot_in",11.4799991664886,0.809795464570998,null,1],"power_in":[30,"feed","power_in","c_power_out",34.8529993686676,0.748730416985705,null,1],"radiator_out":[13,"loop","radiator_out","radiator_in",17.8539999580383,0.675052189426919,null,1]},"rate":0,"row":3,"temp":21,"want":3.5},"13":{"cool":2.83264896529737,"health":1,"heat":0,"ignition":0,"kind":"fins","kw":0,"output":0,"pins":{"radiator_in":[12,"loop","radiator_out","radiator_in",17.8539999580383,0.675052189426919,null,1]},"rate":0,"row":3,"temp":21,"want":0},"14":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"cargo","kw":0,"output":0,"pins":{},"rate":0,"row":4,"temp":21,"want":0},"15":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"cargo","kw":0,"output":0,"pins":{},"rate":0,"row":4,"temp":21,"want":0},"16":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"cargo","kw":0,"output":0,"pins":{},"rate":0,"row":4,"temp":21,"want":0},"17":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"cargo","kw":0,"output":0,"pins":{},"rate":0,"row":4,"temp":21,"want":0},"18":{"cool":0,"health":1,"heat":0,"ignition":0,"kg_h":0.856847038089427,"kind":"injector","kw":0,"output":42.8423519044714,"pins":{"fuel_out":[10,"reactor","fuel_out","fuel_in",28.0299997558594,0.641268579131763,null,1],"hydrogen_in":[28,"fuel","hydrogen_in","a_hydrogen_out",15.1439995117188,0.929609937780794,null,1]},"rate":0,"row":3,"temp":21,"want":0},"19":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"field","kw":0,"output":42.8423519044714,"pins":{"field_out":[10,"reactor","field_out","field_in",8.268,0.8402203393818,null,1]},"rate":0,"row":2,"temp":21,"want":0},"20":{"cool":0.704395170659863,"health":1,"heat":1.12863524161732,"ignition":0,"kind":"pickup","kw":41.8423519044714,"output":23.0138001143728,"pins":{"hot_out":[24,"loop","hot_out","c_hot_in",9.48699989891052,0.825378413064355,null,1],"plasma_in":[26,"reactor","plasma_in","b_plasma_out",14.31,0.833097289101421,null,1],"power_in":[29,"feed","power_in","a_power_out",25.9086000709534,0.885313794770026,null,1],"power_out":[23,"feed","power_in","power_out",7.42,0.964227171921705,null,1]},"rate":0.158020854571179,"row":2,"temp":25.1614754544267,"want":0},"21":{"cool":0.9379791955659,"health":1,"heat":1.12863524161732,"ignition":0,"kind":"pickup","kw":0,"output":19.8285517900985,"pins":{"hot_out":[25,"loop","hot_out","b_hot_in",19.504,0.678698832654101,null,1],"plasma_in":[26,"reactor","plasma_in","c_plasma_out",28.0829998569488,0.717791614641752,null,1],"power_in":[23,"feed","power_in","a_power_out",32.8989996128082,0.836547471812813,null,1],"power_out":[]},"rate":0.0588134395796684,"row":2,"temp":23.8088141112338,"want":0},"22":{"cool":0,"health":1,"heat":0,"ignition":0,"intake":{"feed":12.2772448904855,"supply":0,"supply2":0,"supply3":0},"kind":"junction","kw":12.2772448904855,"output":0,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"mix":{"feed":100},"trunks":{"feed":"d"}},"pins":{"a_power_out":[1,"feed","power_in","a_power_out",14.575,0.932075032040079,null,1],"b_power_out":[2,"feed","power_in","b_power_out",23.0214997558594,0.896774527204503,null,1],"c_power_out":[7,"feed","power_in","c_power_out",20.6894997558594,0.906250638210031,null,1],"power_in":[29,"feed","power_in","b_power_out",8.36777905464172,0.959841300355525,null,1]},"rate":0,"row":1,"temp":21,"want":0},"23":{"cool":0,"health":1,"heat":0,"ignition":0,"intake":{"feed":40.3455326434012,"supply":0,"supply2":0,"supply3":0},"kind":"junction","kw":40.3455326434012,"output":0,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"mix":{"feed":100,"supply":0},"trunks":{"feed":"d","supply":"c"}},"pins":{"a_power_out":[21,"feed","power_in","a_power_out",32.8989996128082,0.836547471812813,null,1],"b_power_out":[30,"feed","power_in","b_power_out",9.328,0.927089293356829,null,1],"c_power_in":[29,"supply","c_power_in","c_power_out",18.2009010353088,0.916586499189737,null,1],"power_in":[20,"feed","power_in","power_out",7.42,0.964227171921705,null,1]},"rate":0,"row":2,"temp":21,"want":0},"24":{"cool":7.79082988948604,"health":1,"heat":0,"ignition":0,"kind":"manifold","kw":0,"output":0,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"trunks":{"loop":"d"},"via":{}},"pins":{"a_hot_in":[10,"loop","hot_out","a_hot_in",14.1439997558594,0.788186040008431,null,1],"b_hot_in":[8,"loop","hot_out","b_hot_in",20.487362449646,0.719807726175826,null,1],"c_hot_in":[20,"loop","hot_out","c_hot_in",9.48699989891052,0.825378413064355,null,1],"hot_out":[9,"loop","hot_out","hot_in",10.5859995117188,0.832546583248681,null,1]},"rate":0,"row":2,"temp":21,"want":0},"25":{"cool":2.83264896529737,"health":1,"heat":0,"ignition":0,"kind":"manifold","kw":0,"output":0,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"trunks":{"loop":"d"},"via":{}},"pins":{"a_hot_in":[3,"loop","hot_out","a_hot_in",37.259,0.541193801439115,null,1],"b_hot_in":[21,"loop","hot_out","b_hot_in",19.504,0.678698832654101,null,1],"c_hot_in":[],"hot_out":[12,"loop","hot_out","hot_in",11.4799991664886,0.809795464570998,null,1]},"rate":0,"row":3,"temp":21,"want":0},"26":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"plasma_tap","kw":0,"output":42.8423519044714,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"trunks":{"reactor":"d"},"via":{}},"pins":{"a_plasma_out":[],"b_plasma_out":[20,"reactor","plasma_in","b_plasma_out",14.31,0.833097289101421,null,1],"c_plasma_out":[21,"reactor","plasma_in","c_plasma_out",28.0829998569488,0.717791614641752,null,1],"plasma_in":[10,"reactor","plasma_in","plasma_out",8.851,0.889747792090854,null,1]},"rate":0,"row":2,"temp":21,"want":0},"27":{"cool":0,"health":1,"heat":0,"ignition":0,"kg_h":2.76171194187648,"kind":"tank","kw":0,"output":0,"pins":{"a_hydrogen_out":[3,"fuel","hydrogen_in","a_hydrogen_out",4.47174590873718,0.97813025027559,null,1],"b_hydrogen_out":[]},"rate":0,"row":1,"temp":21,"want":0},"28":{"cool":0,"health":1,"heat":0,"ignition":0,"kg_h":0.856847038089427,"kind":"tank","kw":0,"output":0,"pins":{"a_hydrogen_out":[18,"fuel","hydrogen_in","a_hydrogen_out",15.1439995117188,0.929609937780794,null,1],"b_hydrogen_out":[]},"rate":0,"row":3,"temp":21,"want":0},"29":{"cool":0,"health":1,"heat":0,"ignition":0,"intake":{"feed":13.0519502588796,"supply":0,"supply2":0,"supply3":0},"kind":"junction","kw":13.0519502588796,"output":0,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"mix":{"feed":100},"trunks":{"feed":"d"}},"pins":{"a_power_out":[20,"feed","power_in","a_power_out",25.9086000709534,0.885313794770026,null,1],"b_power_out":[22,"feed","power_in","b_power_out",8.36777905464172,0.959841300355525,null,1],"c_power_out":[23,"supply","c_power_in","c_power_out",18.2009010353088,0.916586499189737,null,1],"power_in":[3,"feed","power_in","power_out",11.5938144950867,0.945207214479533,null,1]},"rate":0,"row":1,"temp":21,"want":0},"30":{"cool":0,"health":1,"heat":0,"ignition":0,"intake":{"feed":36.6558331215062,"supply":0,"supply2":0,"supply3":0},"kind":"junction","kw":36.6558331215062,"output":0,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"mix":{"feed":100},"trunks":{"feed":"d"}},"pins":{"a_power_out":[9,"feed","power_in","a_power_out",11.713,0.944675102615333,null,1],"b_power_out":[8,"feed","power_in","b_power_out",14.3419992675781,0.905402339545842,null,1],"c_power_out":[12,"feed","power_in","c_power_out",34.8529993686676,0.748730416985705,null,1],"power_in":[23,"feed","power_in","b_power_out",9.328,0.927089293356829,null,1]},"rate":0,"row":2,"temp":21,"want":0}}},{"ship":[0.5,61.7865596411748,76.1099737034441,8.97813609144144,6,9,100,112.354786725384,49.311286093615],"p":{"1":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"helm","kw":5,"output":9,"pins":{"power_in":[22,"feed","power_in","a_power_out",14.575,0.932075032040079,null,1]},"rate":0,"row":0,"temp":21,"want":5},"2":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"air","kw":4,"output":6,"pins":{"power_in":[22,"feed","power_in","b_power_out",23.0214997558594,0.896774527204503,null,1]},"rate":0,"row":0,"temp":21,"want":4},"3":{"cool":1.89466976973147,"health":1,"heat":2.03790203380844,"ignition":0,"kg_h":2.76171194187648,"kind":"aux","kw":13.8085597093824,"output":0,"pins":{"hot_out":[25,"loop","hot_out","a_hot_in",37.259,0.541193801439115,null,1],"hydrogen_in":[27,"fuel","hydrogen_in","a_hydrogen_out",4.47174590873718,0.97813025027559,null,1],"power_out":[29,"feed","power_in","power_out",11.5938144950867,0.945207214479533,null,1]},"rate":-0.0208815733195088,"row":1,"temp":28.1152081044612,"want":0},"4":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"bunk","kw":0,"output":0,"pins":{},"rate":0,"row":1,"temp":21,"want":0},"5":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"bunk","kw":0,"output":0,"pins":{},"rate":0,"row":1,"temp":21,"want":0},"6":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"bunk","kw":0,"output":0,"pins":{},"rate":0,"row":1,"temp":21,"want":0},"7":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"air","kw":2,"output":3,"pins":{"power_in":[22,"feed","power_in","c_power_out",20.6894997558594,0.906250638210031,null,1]},"rate":0,"row":1,"temp":21,"want":2},"8":{"cool":4.17918915831829,"health":1,"heat":6.43924077328315,"ignition":0,"kind":"drive","kw":23.5,"output":9,"pins":{"hot_out":[24,"loop","hot_out","b_hot_in",20.487362449646,0.719807726175826,null,1],"power_in":[30,"feed","power_in","b_power_out",14.3419992675781,0.907681426389098,null,1]},"rate":0.401041625402861,"row":2,"temp":49.311286093615,"want":23.5},"9":{"cool":7.79082988948604,"health":0.48,"heat":0,"ignition":0,"kind":"pump","kw":5,"output":0,"pins":{"hot_in":[24,"loop","hot_out","hot_in",10.5859995117188,0.832546583248681,null,1],"power_in":[30,"feed","power_in","a_power_out",11.713,0.944675102615333,null,1],"radiator_out":[11,"loop","radiator_out","radiator_in",15.6279997558594,0.695334756749505,null,1]},"rate":0,"row":2,"temp":21,"want":5},"10":{"cool":2.90724556050789,"health":1,"heat":6.00659764588279,"ignition":0,"kind":"chamber","kw":47.9779999317924,"output":0,"pins":{"field_in":[19,"reactor","field_out","field_in",8.268,0.8402203393818,null,1],"fuel_in":[18,"reactor","fuel_out","fuel_in",28.0299997558594,0.641268579131763,null,1],"hot_out":[24,"loop","hot_out","a_hot_in",14.1439997558594,0.788186040008431,null,1],"plasma_out":[26,"reactor","plasma_in","plasma_out",8.851,0.889747792090854,null,1]},"rate":0.69255616690205,"row":2,"temp":38.9861019671964,"want":0},"11":{"cool":7.79082988948604,"health":1,"heat":0,"ignition":0,"kind":"fins","kw":0,"output":0,"pins":{"radiator_in":[9,"loop","radiator_out","radiator_in",15.6279997558594,0.695334756749505,null,1]},"rate":0,"row":3,"temp":21,"want":0},"12":{"cool":2.83264896529737,"health":1,"heat":0,"ignition":0,"kind":"pump","kw":3.5,"output":0,"pins":{"hot_in":[25,"loop","hot_out","hot_in",11.4799991664886,0.809795464570998,null,1],"power_in":[30,"feed","power_in","c_power_out",34.8529993686676,0.749176806964252,null,1],"radiator_out":[13,"loop","radiator_out","radiator_in",17.8539999580383,0.675052189426919,null,1]},"rate":0,"row":3,"temp":21,"want":3.5},"13":{"cool":2.83264896529737,"health":1,"heat":0,"ignition":0,"kind":"fins","kw":0,"output":0,"pins":{"radiator_in":[12,"loop","radiator_out","radiator_in",17.8539999580383,0.675052189426919,null,1]},"rate":0,"row":3,"temp":21,"want":0},"14":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"cargo","kw":0,"output":0,"pins":{},"rate":0,"row":4,"temp":21,"want":0},"15":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"cargo","kw":0,"output":0,"pins":{},"rate":0,"row":4,"temp":21,"want":0},"16":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"cargo","kw":0,"output":0,"pins":{},"rate":0,"row":4,"temp":21,"want":0},"17":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"cargo","kw":0,"output":0,"pins":{},"rate":0,"row":4,"temp":21,"want":0},"18":{"cool":0,"health":1,"heat":0,"ignition":0,"kg_h":0.959559998635848,"kind":"injector","kw":0,"output":47.9779999317924,"pins":{"fuel_out":[10,"reactor","fuel_out","fuel_in",28.0299997558594,0.641268579131763,null,1],"hydrogen_in":[28,"fuel","hydrogen_in","a_hydrogen_out",15.1439995117188,0.929609937780794,null,1]},"rate":0,"row":3,"temp":21,"want":0},"19":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"field","kw":0,"output":47.9779999317924,"pins":{"field_out":[10,"reactor","field_out","field_in",8.268,0.8402203393818,null,1]},"rate":0,"row":2,"temp":21,"want":0},"20":{"cool":0.704395170659863,"health":1,"heat":1.3561859079852,"ignition":0,"kind":"pickup","kw":46.9779999317924,"output":26.752846195461,"pins":{"hot_out":[24,"loop","hot_out","c_hot_in",9.48699989891052,0.825378413064355,null,1],"plasma_in":[26,"reactor","plasma_in","b_plasma_out",14.31,0.833097289101421,null,1],"power_in":[29,"feed","power_in","a_power_out",40.2463210296631,0.832478928887765,null,1],"power_out":[31,"feed","power_in","power_out",6.466,0.968682494938634,null,1]},"rate":0.271796187755119,"row":2,"temp":25.1614754544267,"want":0},"21":{"cool":0.9379791955659,"health":1,"heat":1.3561859079852,"ignition":0,"kind":"pickup","kw":0,"output":21.2251537363314,"pins":{"hot_out":[25,"loop","hot_out","b_hot_in",19.504,0.678698832654101,null,1],"plasma_in":[26,"reactor","plasma_in","c_plasma_out",28.0829998569488,0.660962123779513,null,1],"power_in":[23,"feed","power_in","a_power_out",32.8989996128082,0.806904266328114,null,1],"power_out":[]},"rate":0.172588772763608,"row":2,"temp":23.8088141112338,"want":0},"22":{"cool":0,"health":1,"heat":0,"ignition":0,"intake":{"feed":12.2772448904855,"supply":0,"supply2":0,"supply3":0},"kind":"junction","kw":12.2772448904855,"output":0,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"mix":{"feed":100},"trunks":{"feed":"d"}},"pins":{"a_power_out":[1,"feed","power_in","a_power_out",14.575,0.932075032040079,null,1],"b_power_out":[2,"feed","power_in","b_power_out",23.0214997558594,0.896774527204503,null,1],"c_power_out":[7,"feed","power_in","c_power_out",20.6894997558594,0.906250638210031,null,1],"power_in":[29,"feed","power_in","b_power_out",8.36777905464172,0.959841300355525,null,1]},"rate":0,"row":1,"temp":21,"want":0},"23":{"cool":0,"health":1,"heat":0,"ignition":0,"intake":{"feed":40.1680981619722,"supply":0,"supply2":0,"supply3":0},"kind":"junction","kw":40.1680981619722,"output":0,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"mix":{"feed":100,"supply":0},"trunks":{"feed":"d","supply":"c"}},"pins":{"a_power_out":[21,"feed","power_in","a_power_out",32.8989996128082,0.806904266328114,null,1],"b_power_out":[30,"feed","power_in","b_power_out",9.328,0.929422970793617,null,1],"c_power_in":[29,"supply","c_power_in","c_power_out",46.1623438282013,0.79310209343205,null,1],"power_in":[31,"feed","power_in","b_power_out",13.4939993686676,0.900698043542625,null,1]},"rate":0,"row":2,"temp":21,"want":0},"24":{"cool":7.79082988948604,"health":1,"heat":0,"ignition":0,"kind":"manifold","kw":0,"output":0,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"trunks":{"loop":"d"},"via":{}},"pins":{"a_hot_in":[10,"loop","hot_out","a_hot_in",14.1439997558594,0.788186040008431,null,1],"b_hot_in":[8,"loop","hot_out","b_hot_in",20.487362449646,0.719807726175826,null,1],"c_hot_in":[20,"loop","hot_out","c_hot_in",9.48699989891052,0.825378413064355,null,1],"hot_out":[9,"loop","hot_out","hot_in",10.5859995117188,0.832546583248681,null,1]},"rate":0,"row":2,"temp":21,"want":0},"25":{"cool":2.83264896529737,"health":1,"heat":0,"ignition":0,"kind":"manifold","kw":0,"output":0,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"trunks":{"loop":"d"},"via":{}},"pins":{"a_hot_in":[3,"loop","hot_out","a_hot_in",37.259,0.541193801439115,null,1],"b_hot_in":[21,"loop","hot_out","b_hot_in",19.504,0.678698832654101,null,1],"c_hot_in":[],"hot_out":[12,"loop","hot_out","hot_in",11.4799991664886,0.809795464570998,null,1]},"rate":0,"row":3,"temp":21,"want":0},"26":{"cool":0,"health":1,"heat":0,"ignition":0,"kind":"plasma_tap","kw":0,"output":47.9779999317924,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"trunks":{"reactor":"d"},"via":{}},"pins":{"a_plasma_out":[],"b_plasma_out":[20,"reactor","plasma_in","b_plasma_out",14.31,0.833097289101421,null,1],"c_plasma_out":[21,"reactor","plasma_in","c_plasma_out",28.0829998569488,0.660962123779513,null,1],"plasma_in":[10,"reactor","plasma_in","plasma_out",8.851,0.889747792090854,null,1]},"rate":0,"row":2,"temp":21,"want":0},"27":{"cool":0,"health":1,"heat":0,"ignition":0,"kg_h":2.76171194187648,"kind":"tank","kw":0,"output":0,"pins":{"a_hydrogen_out":[3,"fuel","hydrogen_in","a_hydrogen_out",4.47174590873718,0.97813025027559,null,1],"b_hydrogen_out":[]},"rate":0,"row":1,"temp":21,"want":0},"28":{"cool":0,"health":1,"heat":0,"ignition":0,"kg_h":0.959559998635848,"kind":"tank","kw":0,"output":0,"pins":{"a_hydrogen_out":[18,"fuel","hydrogen_in","a_hydrogen_out",15.1439995117188,0.929609937780794,null,1],"b_hydrogen_out":[]},"rate":0,"row":3,"temp":21,"want":0},"29":{"cool":0,"health":1,"heat":0,"ignition":0,"intake":{"feed":13.0519502588796,"supply":0,"supply2":0,"supply3":0},"kind":"junction","kw":13.0519502588796,"output":0,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"mix":{"feed":100},"trunks":{"feed":"d"}},"pins":{"a_power_out":[20,"feed","power_in","a_power_out",40.2463210296631,0.832478928887765,null,1],"b_power_out":[22,"feed","power_in","b_power_out",8.36777905464172,0.959841300355525,null,1],"c_power_out":[23,"supply","c_power_in","c_power_out",46.1623438282013,0.79310209343205,null,1],"power_in":[3,"feed","power_in","power_out",11.5938144950867,0.945207214479533,null,1]},"rate":0,"row":1,"temp":21,"want":0},"30":{"cool":0,"health":1,"heat":0,"ignition":0,"intake":{"feed":36.5864900623332,"supply":0,"supply2":0,"supply3":0},"kind":"junction","kw":36.5864900623332,"output":0,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"mix":{"feed":100},"trunks":{"feed":"d"}},"pins":{"a_power_out":[9,"feed","power_in","a_power_out",11.713,0.944675102615333,null,1],"b_power_out":[8,"feed","power_in","b_power_out",14.3419992675781,0.907681426389098,null,1],"c_power_out":[12,"feed","power_in","c_power_out",34.8529993686676,0.749176806964252,null,1],"power_in":[23,"feed","power_in","b_power_out",9.328,0.929422970793617,null,1]},"rate":0,"row":2,"temp":21,"want":0},"31":{"cool":0,"health":1,"heat":0,"ignition":0,"intake":{"feed":45.5067661811556,"supply":0,"supply2":0,"supply3":0},"kind":"junction","kw":45.5067661811556,"output":0,"panel":{"closed":{},"guard":false,"limits":{"a":100,"b":100,"c":100,"d":100},"mix":{"feed":100},"trunks":{"feed":"d"}},"pins":{"a_power_out":[],"b_power_out":[23,"feed","power_in","b_power_out",13.4939993686676,0.900698043542625,null,1],"c_power_out":[],"power_in":[20,"feed","power_in","power_out",6.466,0.968682494938634,null,1]},"rate":0,"row":2,"temp":21,"want":0}}}]
+function connections(parts){
+ const links=[]
+ for(const [n,p] of Object.entries(parts))for(let [port,a] of Object.entries(p.pins)){
+  if(!port.endsWith('_out')||!a.length)continue
+  const match=Object.entries(parts[a[0]].pins).filter(([k,v])=>k.endsWith('_in')&&v[0]===+n&&v[1]===a[1])
+  if(match.length!==1)throw Error('Socket mismatch '+n+' '+port)
+  links.push({a:+n,b:a[0],source:port,target:match[0][0],service:port.replace(/^[abcd]_/,'').replace(/_out$/,''),len:a[4],eff:a[5]})
+ }
+ return links.sort((x,y)=>x.a-y.a||x.b-y.b)
+}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],len=(a,b=[0,0])=>Math.hypot(...sub(a,b)),interp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),cross=(a,b)=>a[0]*b[1]-a[1]*b[0]
+function dist(p,a,b){
+ let [u,v]=sub(b,a),[x,y]=sub(p,a)
+ return len(p,interp(a,b,Math.min(1,Math.max(0,(x*u+y*v)/(u*u+v*v)))))
+}
+function clash(a,b,c,d){
+ let s=sub(b,a),v=sub(d,c),r=sub(c,a),det=cross(s,v)
+ if(!det)return
+ let t=cross(r,v)/det,u=cross(r,s)/det
+ if(t>=0&&t<=1&&u>=0&&u<=1)return {t,u,p:interp(a,b,t)}
+}
+const segs=p=>p.slice(1).map((v,i)=>[p[i],v])
+function candidates(a,b,w,h){
+ let [x,y]=a,[u,v]=b,opts=[[a,b]]
+ for(let i=-.5;i<=w;i++){
+  opts.push([a,[i,y],[i,v],b])
+  for(let j=-.5;j<=h;j++){
+   opts.push([a,[i,y],[i,j],[u,j],b],[a,[x,j],[i,j],[i,v],b])
+   for(let dx of [-.5,.5])for(let dy of [-.5,.5]){
+    opts.push([a,[i,y],[i,v+dy],[u+dx,v+dy],b],[a,[x,j],[u+dx,j],[u+dx,v+dy],b],[a,[i,y],[i,j],[u+dx,j],[u+dx,v+dy],b],[a,[x,j],[i,j],[i,v+dy],[u+dx,v+dy],b])
+   }
+   for(let k=-.5;k<=w;k++)opts.push([a,[i,y],[i,j],[k,j],[k,v],b])
+   for(let k=-.5;k<=h;k++)opts.push([a,[x,j],[i,j],[i,k],[u,k],b])
+  }
+ }
+ for(let j=-.5;j<=h;j++)opts.push([a,[x,j],[u,j],b])
+ return opts
+}
+function routeNet(grid,edges,penalty=3.6){
+ const used=[],nodes=Object.values(grid)
+ let ordered=edges.slice().sort((a,b)=>len(grid[a.a],grid[a.b])-len(grid[b.a],grid[b.b]))
+ for(let e of ordered){
+  let from=grid[e.a],to=grid[e.b]
+  let best=null
+  let options=len(from,to)<1.5?[[from,to]]:candidates(from,to,6,5)
+  tests:for(let p of options){
+   let arcs=segs(p),value=arcs.length*.44,hops=[]
+   for(let [i,[a,b]] of arcs.entries()){
+    let l=len(a,b)
+    if(!l||arcs.some(([c,d],m)=>m+1<i&&clash(a,b,c,d)))continue tests
+    value+=l
+    if(best&&best.value<value)continue tests
+    for(let n of nodes)if(n!==a&&n!==b&&dist(n,a,b)<.42)continue tests
+    for(let f of used){
+     for(let [c,d] of segs(f.points)){
+      let meet=clash(a,b,c,d)
+      if(meet&&meet.t>0&&meet.t<1&&meet.u>0&&meet.u<1){
+        if(Math.min(meet.t*l,(1-meet.t)*l,meet.u*len(c,d),(1-meet.u)*len(c,d))<.19)continue tests
+        hops.push({...meet,i,over:f.key});value+=penalty
+      }else{
+       if((a!==c&&a!==d&&dist(a,c,d)<.11)||(b!==c&&b!==d&&dist(b,c,d)<.11)||(c!==a&&c!==b&&dist(c,a,b)<.11)||(d!==a&&d!==b&&dist(d,a,b)<.11))continue tests
+      }
+     }
+    }
+   }
+   if(!best||best.value>value)best={value,hops,points:p}
+  }
+  if(!best)throw Error('No channel '+e.key)
+  used.push({...e,...best})
+ }
+ return used
+}
+const kinds={helm:'Helm',pump:'Pump',chamber:'Chamber',air:'Scrubber',fins:'Radiator',aux:'Generator',pickup:'Pickup',drive:'Main drive',junction:'Panel',manifold:'Manifold',tank:'Tank',injector:'Injector',field:'Field coil',plasma_tap:'Divider'}
+const tag=n=>String(n).padStart(2,'0'),unit=n=>n.toFixed(2)
+const label=n=>kinds[snapshot[n].kind]+' '+tag(n)
+const deck=n=>'D'+tag(snapshot[n].row+1)
+const coord=n=>String.fromCharCode(65+grid[n][0])+(1+grid[n][1])
+const port=(n,s)=>{
+ if(/^[abcd]_/.test(s))return s[0].toUpperCase()
+ const q=snapshot[n]
+ return (q.panel?.trunks?.[q.pins[s]?.[1]]||'').toUpperCase()
+}
+const flow=e=>{
+ let a=snapshot[e.a],b=snapshot[e.b],family=b.pins[e.target][1]
+ if(e.service==='power')return b.kind==='junction'?b.intake[family]:b.kind==='pickup'?b.ignition:b.kw
+ if(['hot','radiator'].includes(e.service))return a.cool
+ if(['hydrogen','fuel'].includes(e.service))return a.kg_h
+ return e.service==='field'?a.output:b.output
+}
+const sign=e=>['hydrogen','fuel'].includes(e.service)?flow(e).toFixed(3)+' kg/h':unit(flow(e))+' kW'
+const palette={power,plasma:mint,hot,hydrogen:fuelCol,field:violet,fuel:fuelCol,radiator:hot}
+const maps=states.map(s=>connections(s.p).map(e=>({...e,key:e.a+'-'+e.b})))
+const original={"1":[4,1],"2":[4,3],"3":[3,1],"7":[5,2],"8":[2,3],"9":[2,4],"10":[0,2],"11":[1,4],"12":[1,0],"13":[0,0],"18":[0,3],"19":[0,1],"20":[2,2],"21":[1,1],"22":[4,2],"23":[3,3],"24":[1,3],"25":[2,1],"26":[1,2],"27":[3,0],"28":[0,4],"29":[3,2],"30":[3,4]}
+const keys=Object.keys(original)
+const moved=(g)=>keys.filter(n=>len(g[n],original[n])>0)
+const run=l=>segs(l.points).reduce((s,[a,b])=>s+len(a,b),0)
+const total=r=>r.reduce((s,l)=>s+run(l),0)
+const hops=r=>r.reduce((s,l)=>s+l.hops.length,0)
+const score=r=>total(r)+.9*hops(r)
+function slides(g){
+ let list=[]
+ for(let [n,p] of Object.entries(g)){
+  if(n==='20'||n==='23'||Math.max(len(p,g[20]),len(p,g[23]))>1.5)continue
+  for(let [m,w] of Object.entries(g)){
+   if(m===n||m==='20'||m==='23'||len(w,p)>1.5)continue
+   for(let x=0;x<6;x++)for(let y=0;y<5;y++)if(len(w,[x,y])<=1.5&&!Object.values(g).some(c=>!len(c,[x,y])))list.push({...g,31:p,[n]:w,[m]:[x,y]})
+  }
+ }
+ return list
+}
+function choose(){
+ let center=interp(original[20],original[23],.5),cost=Infinity,empty
+ for(let x=0;x<6;x++)for(let y=0;y<5;y++){
+  if(Object.values(original).some(p=>!len(p,[x,y])))continue
+  let d=len([x,y],center)
+  if(d<cost){empty=[x,y];cost=d}
+ }
+ let pinned={...original,31:empty}
+ let k=[20,23].sort((a,b)=>len(original[a],empty)-len(original[b],empty))[0]
+ let one={...original,[k]:empty,31:original[k]}
+ let best=Infinity,two
+ for(let g of slides(original)){
+  try{
+   let r=routeNet(g,maps[1],.9),v=score(r)
+   if(v<best){best=v;two=g}
+  }catch(err){if(!err.message.startsWith('No channel'))throw err}
+ }
+ return [original,pinned,one,two]
+}
+let layouts=choose()
+const cache={}
+let grid,snapshot,links,camera,selected='',step=0,mode='normal',track=-1,back=[],timer,policy=1,comparing=false,arrows=false
+const find=(a,b)=>links.find(l=>l.a===a&&l.b===b||l.a===b&&l.b===a)
+const powered=(n,i)=>links.some(l=>l.a===n&&port(n,l.source)==='ABCD'[i]&&flow(l)>0||l.b===n&&port(n,l.target)==='ABCD'[i]&&flow(l)>0)
+const movedNodes=()=>moved(grid)
+const crossings=()=>hops(links)
+const has=(e,n)=>e.a===n||e.b===n
+const changed=e=>!maps[0].some(x=>x.key===e.key)
+const cell=p=>String.fromCharCode(65+p[0])+(1+p[1])
+
+const legacyShapes=candidates;function proposal(legacy,target){
+ const e=legacy.find(l=>l.key===target),a=grid[e.a],b=grid[e.b],old=legacy.filter(l=>l!==e)
+ const wires=old.flatMap(f=>segs(f.points).map(([c,d])=>({f,c,d})))
+ const prior=old.flatMap(f=>f.hops.map(h=>h.p))
+ const pt=p=>[p[0]*162,p[1]*116],nodes=Object.values(grid)
+ const candidates=[],seen=new Set()
+ function consider(p){
+  let k=p.join('|')
+  if(seen.has(k))return
+  seen.add(k)
+  let arcs=segs(p),hops=[],L=0,risk=0,reverse=0
+  for(let [i,[u,v]] of arcs.entries()){
+   let l=len(u,v)
+   if(l<.22||l>6||arcs.some(([c,d],j)=>j+1<i&&clash(u,v,c,d)))return
+   if(i){
+    let w=sub(v,u),z=sub(u,p[i-1])
+    if((w[0]*z[0]+w[1]*z[1])<-.05)return
+   }
+   L+=l
+   let U=pt(u),V=pt(v)
+   for(let n of nodes){
+    if(n===u||n===v)continue
+    if(dist(n,u,v)<.33)return
+    let [x,y]=pt(n)
+    for(let off of [-30,0,30])if(dist([x+off,y],U,V)<32)return
+    for(let off of [-42,-21,0,21,42])if(dist([x+off,y+38],U,V)<17)return
+   }
+   for(let {f,c,d} of wires){
+    const h=clash(u,v,c,d)
+    if(h&&h.t>0&&h.t<1&&h.u>0&&h.u<1){
+     if(has(f,e.a)||has(f,e.b)||hops.some(r=>r.over===f.key))return
+     let P=pt(h.p),C=pt(c),D=pt(d)
+     let sep=Math.min(len(P,U),len(P,V),len(P,C),len(P,D))
+     if(sep<24)return
+     let sine=Math.abs(cross(sub(V,U),sub(D,C)))/len(V,U)/len(D,C)
+     if(sine<.47)return
+     let gap=Math.min(999,...prior.concat(hops.map(q=>q.p)).map(q=>len(P,pt(q))))
+     if(gap<34)return
+     risk+=Math.max(0,(46-sep)/16)+Math.max(0,(64-gap)/40)+.35*(1-sine)
+     hops.push({...h,i,over:f.key})
+    }else{
+     if((u!==c&&u!==d&&dist(u,c,d)<.10)||(v!==c&&v!==d&&dist(v,c,d)<.10)||(c!==u&&c!==v&&dist(c,u,v)<.10)||(d!==u&&d!==v&&dist(d,u,v)<.10))return
+    }
+   }
+   for(let axis=0;axis<2;axis++)reverse+=Math.max(0,(v[axis]-u[axis])*Math.sign(a[axis]-b[axis]))
+  }
+  let perimeter=arcs.reduce((v,[u,w])=>v+(u[1]===w[1]&&(u[1]<0||u[1]>4)||u[0]===w[0]&&(u[0]<0||u[0]>5)?len(u,w):0),0)
+  let value=L+.26*(arcs.length-1)+.36*hops.length+.75*risk+1.3*reverse+.35*perimeter
+  candidates.push({...e,points:p,hops,value,risk,L,reverse})
+ }
+ const ends=([x,y])=>{
+  let r=[]
+  for(let dx of [-1,1])for(let dy of [-1,1])for(let [u,v] of [[.5,.5],[.5,1],[1,.5],[.5,0],[0,.5],[.5,.6],[.4,.5],[.6,.5],[1,.6],[.6,1],[.4,1]]){
+   let q=[x+u*dx,y+v*dy]
+   if(q[0]>=-.5&&q[0]<=5.5&&q[1]>=-.5&&q[1]<=4.5)r.push(q)
+  }
+  return r
+ }
+ for(let p of legacyShapes(a,b,6,5))consider(p)
+ let existing=candidates.slice().sort((a,b)=>a.value-b.value)[0]
+
+ for(let s of ends(a))for(let t of ends(b)){
+  consider([a,s,t,b])
+  consider([a,s,[s[0],t[1]],t,b])
+  consider([a,s,[t[0],s[1]],t,b])
+ }
+ for(let dx of [-1,1])for(let dy of [-1,1])for(let w of [.4,.45,.5,.55,.6,.62,.64])for(let h of [.4,.45,.5,.54])for(let f of [.6,.7,.8,.9,1,1.15,1.3])for(let j of [.5,.6,.7,.8,.9,1,1.1,1.2,1.3,1.4]){
+  let x=b[0]+dx*w,y=a[1]+dy*h
+  consider([a,[a[0]-Math.sign(a[0]-b[0])*f,y],[x,y],[x,b[1]+Math.sign(a[1]-b[1])*j],b])
+ }
+ return Object.assign(candidates.sort((a,b)=>a.value-b.value),{existing})
+}
+grid=layouts[3];snapshot=states[1].p
+const pumpKey='30-12',oldRoutes=routeNet(grid,maps[1],.9),free=routeNet(grid,maps[1],.03)
+const pick=ls=>ls.find(l=>l.key===pumpKey)
+const trials=proposal(oldRoutes,pumpKey),winner=trials[0]
+const atCentre=l=>l.hops.filter(h=>h.p[0]>=2.5&&h.p[0]<=3.5&&h.p[1]>=.5&&h.p[1]<=3.5)
+const central=trials.find(l=>atCentre(l).length)
+const cases=[pick(oldRoutes),pick(free),central,winner]
+const routes=cases.map(r=>oldRoutes.map(l=>l.key===pumpKey?r:l))
+let ghost=false
+function enter(i,keep=false){
+ step=3;policy=i;links=routes[i]
+ if(!keep){id=30;selected=pumpKey;back=[];setCamera()}
+}
+
+function setCamera(){camera=grid[id].map((p,i)=>Math.max(1,Math.min(i?3:4,p)))}
+function inspect(n,k){
+ back.push([id,selected,camera]);selected=k??find(id,n)?.key??'';id=n
+ if(grid[id].some((c,i)=>Math.abs(c-camera[i])>1))setCamera()
+}
+const xy=(p,small)=>[p[0]*(small?162:168),p[1]*(small?116:126)]
+function cable(e,small,proof){
+ const focus=mode==='proof'?proof.has(e.key):selected===e.key,c=changed(e)||!step&&e.key==='20-23'?mint:e.key==='23-21'?violet:e.key===pumpKey?power:e.service==='power'?'#d4b389':palette[e.service]
+ const bright=focus||has(e,id)||changed(e)||['30-12','23-21'].includes(e.key)
+ const pts=e.points.map(p=>xy(p,small))
+ let d='M'+pts[0].join(' '),arches='',arrowPos=null,longest=-1
+ for(let [i,[a,b]] of segs(pts).entries()){
+  let l=len(a,b),bridges=e.hops.filter(h=>h.i===i).sort((j,k)=>j.t-k.t)
+  const [x,y]=sub(b,a).map(v=>v/l)
+  for(let hop of bridges){
+   let [hx,hy]=interp(a,b,hop.t),r=11
+   arches+=' M'+(hx-x*r)+' '+(hy-y*r)+' Q'+(hx-y*21)+' '+(hy+x*21)+' '+(hx+x*r)+' '+(hy+y*r)
+   d+=' L'+(hx-x*r)+' '+(hy-y*r)+' Q'+(hx-y*21)+' '+(hy+x*21)+' '+(hx+x*r)+' '+(hy+y*r)
+  }
+  for(let at of [.5,.38,.62,.26,.74,.15,.85]){
+   let pt=interp(a,b,at)
+   let gap=Math.min(l*at,l*(1-at),...links.flatMap(f=>f.hops.map(h=>len(pt,xy(h.p,small)))))
+   if(gap<20)continue
+   if(Object.values(grid).some(p=>{let [x,y]=sub(pt,xy(p,small));return Math.abs(x)<49&&y>-36&&y<39||Math.abs(x)<61&&y>19&&y<58}))continue
+   if(links.some(f=>f!==e&&segs(f.points).some(([a,b])=>dist(pt,xy(a,small),xy(b,small))<16)))continue
+   let rate=Math.min(45,gap)-Math.abs(at-.5)*17+l*.01
+   if(rate>longest){longest=rate;arrowPos=[...pt,Math.atan2(y,x)*180/Math.PI]}
+  }
+  d+=' L'+b.join(' ')
+ }
+ let live=flow(e)>0,sw=e.key===pumpKey?4:focus?4:bright?3:2
+ let ink=e.hops.length?path(d,base,11):''
+ if(focus||changed(e)&&mode!=='proof')ink+=path(d,c,focus?12:8,'none','opacity="'+(focus?.2:.095)+'"')
+ ink+=path(d,c,sw,'none',live?'':'stroke-dasharray="6 5"')
+ if(arches)ink+=path(arches,c,sw+1)
+ if(arrowPos){let [x,y,a]=arrowPos
+ ink+=dot(x,y,8,base,c,1.4)+arrow(x,y,a,c,live,.8)}
+ let title=label(e.a)+' to '+label(e.b)+' · '+sign(e)
+ let attrs=small?'tabindex="-1"':'tabindex="0"'
+ return '<g role="button" '+attrs+' data-go="line'+e.key+'" aria-label="'+title+'" opacity="'+(bright?1:mode==='proof'?.14:.48)+'"><title>'+title+'</title>'+ink+path(d,'transparent',19,'none','class="sense"')+'</g>'
+}
+function picture(small=false){
+ const proof=mode==='proof'?proofKeys():new Set(),moved=[],adj=new Set(links.filter(e=>has(e,id)).flatMap(e=>[e.a,e.b]))
+ let s=ghost&&policy!==0?path('M'+cases[0].points.map(p=>xy(p,small).join(' ')).join('L'),bad,3,'none','stroke-dasharray="6 6" opacity=".82"'):''
+ s+=links.map(l=>cable(l,small,proof)).join('')
+ if(!step&&!small){s=rect(168*.5,126*.5,504,378,'#eab05f09',power,4,'stroke-dasharray="6 6"')+s}
+ for(let n of Object.keys(grid).map(Number)){
+  let [x,y]=xy(grid[n],small),fresh=false,active=id===n,peer=adj.has(n)
+  let interest=mode==='proof'?links.some(l=>has(l,n)&&proof.has(l.key)):active||peer||[31,20,23,12,30].includes(n)
+  let col=mode==='proof'?([20,21,30].includes(n)?power:[23,24,25].includes(n)?hot:mint):fresh?mint:active?F:dim
+  let nm=label(n),w=Math.max(64,nm.length*8.5+6),box=active||fresh||mode==='proof'&&interest&&col!==mint
+  let art=rect(-36,-23,72,46,base,'none',4)
+  if(box)art+=rect(-40,-27,80,54,fresh?'#114439':'#153542',col,4,'class="nodeface" stroke-width="2"')
+  art+=glyph(n)
+  let tagY=n===12?-50:28;art+=rect(-w/2,tagY,w,20,base,'none',2)+txt(0,tagY+15,nm,17,interest?fresh?mint:F:'#9ab6bf','middle','link')
+  if(active&&mode!=='proof'&&n!==12)art+=path('M-5 -37H5L0 -31Z',mint,1,mint)
+  if(fresh&&mode!=='proof')art+=rect(25,-33,37,16,mint,'none',2)+lab(44,-21,'NEW',base,11,'middle')
+  if(false)art+=rect(-39,-26,78,52,'none',bad,4,'stroke-width="2"')+dot(-38,-25,5,bad,base,1.5)
+  if(mode==='proof'&&interest&&col!==mint)art+=dot(-37,-23,11,col,base,2)+no(-37,-18,col===hot?'R':'L',15,base,'middle')
+  if(mode==='proof'&&!interest)art='<g opacity=".19">'+art+'</g>'
+  s+=g(x,y,hit(-41,-29,82,76,'node'+n,'Inspect '+nm,art))
+ }
+ if(arrows&&!small)for(let k of moved){
+  let a=xy(original[k]),b=xy(grid[k]),[x,y]=sub(b,a),t=Math.atan2(y,x)*180/Math.PI
+  let p=interp(a,b,.3),q=interp(a,b,.67)
+  s+='<g pointer-events="none">'+L(...p,...q,base,11)+L(...p,...q,bad,4)+arrow(...q,t,bad,true,1.3)+'</g>'
+ }
+ return s
+}
+function localMap(){
+ let [cx,cy]=xy(camera,true)
+ let over=links.filter(e=>has(e,id)).map(e=>e.a===id?e.b:e.a).filter(n=>grid[n].some((c,i)=>Math.abs(c-camera[i])>1))
+ let s='<svg x="1" y="0" width="488" height="352" overflow="hidden">'+g(244-cx,169-cy,picture(true))+'</svg>'
+ for(let e of links.filter(l=>has(l,id))){
+  const other=e.a===id?e.b:e.a
+  if(!grid[other].some((x,i)=>Math.abs(x-camera[i])>1))continue
+  let pts=e.points.map(p=>{let [x,y]=xy(p,true);return [244+x-cx,169+y-cy]})
+  if(id===e.b)pts.reverse()
+  let corner=null
+  for(let [a,b] of segs(pts)){
+   for(let [u,v,z] of [[[0,0],[488,0],'↑'],[[488,0],[488,352],'→'],[[0,352],[488,352],'↓'],[[0,0],[0,352],'←']]){
+    let c=clash(a,b,u,v);if(c){corner=[...c.p,z];break}
+   }
+   if(corner)break
+  }
+  if(!corner)continue
+  let [x,y,dir]=corner,side=dir==='←'||dir==='→',w=side?41:111,tx=Math.max(1,Math.min(487-w,x-w/2)),ty=Math.max(1,Math.min(330,y-10))
+  if(other===12&&side)ty=Math.min(330,ty+4);s+=hit(tx,ty,w,21,'node'+other,'Follow to '+label(other),rect(tx,ty,w,21,deep,palette[e.service],2)+txt(tx+w/2,ty+16,dir+' '+(side?tag(other):label(other)),14,F,'middle','link'))
+ }
+ return s
+}
+function badge(x,y,k,head,value,c=F){
+ return L(x-17,y,x-17,y+47,line)+lab(x,y+14,head,dim,13)+no(x,y+42,value,k,c)
+}
+
+const titles=['Previous balanced','Previous free crossing','Revised through centre','Revised route']
+const details=[
+ ['The pump line wraps under the last row.','It leaves Panel 30 heading down, passes Pump 09 and Radiator 11, then turns north.'],
+ ['Five bridges carry the pump line across the upper network.','Two of those crossings sit a quarter of a row apart near Panel 29. The cable starts by heading away from the pump.'],
+ ['Four bridges run through the middle of the power network.','Watch the two crossings near Panel 29. The pump line also arrives almost parallel to the heat line at Pump 12.'],
+ ['The pump line passes between Main drive 08 and Pump 09.','One extra bridge over the Manifold 24 line replaces the bottom detour. The connections around Panel 31 stay clear.']
+]
+const centralLinks=new Set(linksOfPanel(29))
+function linksOfPanel(n){return oldRoutes.filter(l=>has(l,n)).map(l=>l.key)}
+const near29=e=>e.hops.filter(h=>centralLinks.has(h.over)).length
+const fixed=(t=policy)=>run(cases[t]).toFixed(2)
+function overview(){
+ let e=cases[policy]
+ let s=rect(0,0,1600,960,base)+rect(0,0,1600,76,deep)+lab(24,27,'MORROW   /   PUMP 12     +60 s',mint)+txt(24,58,titles[policy],26)
+ s+=badge(370,13,22,'PUMP RUN',fixed()+' cells',power)+badge(578,13,22,'PUMP BRIDGES',e.hops.length,power)+badge(755,13,22,'ACROSS PANEL 29',near29(e))+badge(977,13,22,'ALL BRIDGES',crossings())+badge(1162,13,22,'MACHINES MOVED','0 / 24',mint)+badge(1382,13,22,'AT PUMP 12',sign(e))
+ s+=rect(0,76,1110,710,'url(#grid)')+L(0,76,1600,76)+L(1110,76,1110,960,line,2)
+ let ox=138,oy=177
+ for(let i=0;i<6;i++)s+=lab(ox+168*i,102,String.fromCharCode(65+i),dim,15,'middle')
+ for(let i=0;i<5;i++)s+=no(19,oy+126*i+6,i+1,17,dim,'middle')
+ s+=rect(ox+(camera[0]-1.5)*168,oy+(camera[1]-1.5)*126,504,378,'#13394465','#527e84',4,'stroke-dasharray="6 5"')
+ s+=g(ox,oy,picture())
+
+ s+=rect(0,786,1110,174,deep)+L(0,786,1110,786)+lab(26,815,'PANEL 30   /   OUTPUT C     →     PUMP 12     ·     '+unit(e.len)+' m PHYSICAL CABLE',power)
+ s+=txt(26,849,details[policy][0],23)+txt(26,880,details[policy][1],18,dim)
+ s+=L(26,897,1084,897)+L(29,925,66,925,power,4)+arrow(50,925,0,power,true,.77)+txt(76,931,'Pump 12',16,F)+L(184,925,221,925,mint,3)+txt(234,931,'Panel 31 feed',16,F)+path('M382 925h39',violet,3,'none','stroke-dasharray="6 5"')+txt(431,931,'Idle ignition',16,F)
+ s+=L(611,910,611,942,hot,2)+path('M580 925H600Q611 903 622 925H642',base,10)+path('M580 925H600Q611 903 622 925H642',power,3)+txt(652,931,'Crossing only',16,F)
+ s+=ghost&&policy!==0?path('M832 925h42',bad,3,'none','stroke-dasharray="6 6"')+txt(890,931,'Previous balanced',16,F):rect(853,915,40,21,'#173741',dim,2,'stroke-dasharray="4 3"')+txt(905,931,'Inspector area',16,F)
+ return s
+}
+function svg(inner,w=1600,h=960){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'">'+defs+inner+'</svg>'}
+
+function inspector(){
+ let s=rect(1111,76,489,884,deep)
+ let p=snapshot[id],ctrl=p.kind==='junction',rows=Object.keys(p.pins).map(k=>{
+   let e=links.find(l=>l.a===id&&l.source===k||l.b===id&&l.target===k)
+   return {k,e,j:port(id,k)}
+ }).sort((a,b)=>a.j.localeCompare(b.j))
+ let focus=links.find(e=>e.key===selected)
+ let incoming=links.filter(e=>e.b===id),outgoing=links.filter(e=>e.a===id)
+ s+=rect(1111,76,489,117,paper)+lab(1132,103,deck(id)+'   /   CELL '+coord(id),mint,14)+txt(1132,139,(ctrl?'Power panel ':kinds[p.kind]+' ')+tag(id),26)
+ s+=hit(1430,88,140,50,'back','Previous equipment',txt(1565,114,back.length?'↶  Back':'',16,mint,'end','link'))
+ let status=ctrl?(incoming.length?'Input   '+unit(p.kw)+' kW':'Awaiting supply'):'Temperature   '+p.temp.toFixed(1)+' °C'
+ s+=no(1132,174,status,17,F)+no(1572,174,ctrl?outgoing.length+(outgoing.length===1?' output wired':' outputs wired'):rows.filter(r=>r.e).length+' links',16,dim,'end')
+ s+=rect(1111,193,489,352,'url(#grid)')+g(1110,193,localMap())+L(1110,546,1600,546)
+ s+=lab(1131,575,'PORT     CONNECTION',dim,13)+lab(1572,575,'AT RECEIVER',dim,13,'end')
+ rows.forEach(({k,e,j},i)=>{
+   let y=588+i*48,other=e?(e.a===id?e.b:e.a):0,flag=e&&e.key===selected,ink=e?palette[e.service]:dim
+   let msg=e?label(other):'Free',ch=e?(e.a===id?'OUT':'IN'):'—'
+   let peerJack=e?port(other,e.a===id?e.target:e.source):''
+   let t=rect(1126,y,451,45,flag?'#193a48':deep)+L(1126,y+46,1577,y+46,line)
+   if(flag)t+=rect(1126,y,3,45,ink)
+   if(j)t+=dot(1150,y+23,12,flag?ink:base,ink)+no(1150,y+29,j,17,flag?base:ink,'middle')
+   t+=lab(1173,y+29,ch,ink,13)+txt(1220,y+29,msg+(peerJack?' · '+peerJack:''),17,e?F:dim,'start','link')+no(1550,y+29,e?sign(e):'—',16,ink,'end')
+   if(e)t+=txt(1567,y+30,'›',21,ink)
+   s+=e?hit(1126,y,451,45,'node'+other,'Follow to '+msg,t):t
+ })
+ s+=rect(1111,795,489,165,paper)
+ if(focus){
+  let e=focus
+  s+=lab(1132,823,(flow(e)?'FLOW':'IDLE')+'   /   '+e.service.toUpperCase(),palette[e.service],14)+no(1574,823,unit(e.len)+' m',16,dim,'end')
+  s+=txt(1132,857,label(e.a)+'  →  '+label(e.b),21,F)
+  let v=e.service==='power'?unit(flow(e)/e.eff)+' kW sent   /   '+sign(e)+' in':sign(e)+' at load'
+  s+=no(1132,891,v,17,F)
+  let count=links.reduce((n,f)=>n+f.hops.filter(t=>f===e||t.over===e.key).length,0)
+  s+=txt(1132,929,count?count+' crossover'+(count===1?'':'s')+'  ·  No connection at the bridge':flow(e)?'Select a port row to follow its connection.':'The cable is attached and currently idle.',16,count?power:dim)
+ }else s+=lab(1132,832,'NO CABLE SELECTED',dim)+txt(1132,868,'Select a cable or follow a port.',18,F)
+ return s
+}
+
+function board(){
+ let s=rect(0,0,1640,1260,base)+lab(30,35,'MORROW    /    AUTOMATIC ROUTING     +60 s',mint,17)+txt(28,85,'Panel 30 to Pump 12',40)+txt(535,80,'24 machines fixed   /   29 other cable paths unchanged   /   3.50 kW delivered',23,dim)
+ let heads=['Previous   ·   Balanced','Previous   ·   Allow freely','Revised   ·   Through the centre','Revised   ·   Best score']
+ let notes=['The line passes below the bottom row.','Three lines from Panel 29 cross the pump run.','A shorter path still crowds the centre.','One new bridge clears the bottom row.']
+ for(let i=0;i<4;i++){
+  enter(i)
+  let x=26+805*(i%2),y=120+531*Math.floor(i/2),e=cases[i]
+  let art=rect(0,0,782,514,deep,i===3?mint:line)+rect(1,1,780,52,paper)+txt(16,36,heads[i],23,i===3?mint:F)+no(761,35,fixed()+' cells',22,power,'end')
+  art+=rect(1,54,780,406,'url(#grid)')+g(118,92,picture(),'scale(.63)')
+  art+=L(14,464,768,464)+txt(16,496,notes[i],19,F)+no(760,496,e.hops.length+' pump bridges',18,power,'end')
+  s+='<g data-case="'+i+'" style="cursor:pointer">'+g(x,y,art)+'</g>'
+ }
+ return s+L(32,1210,73,1210,power,4)+txt(88,1217,'Pump 12',21)+L(236,1210,278,1210,mint,4)+txt(294,1217,'Panel 31 feed',21)+path('M500 1210h42',violet,4,'none','stroke-dasharray="6 5"')+txt(558,1217,'Idle ignition',21)+txt(805,1217,'Lengths use grid cells. Arches cross cables without connecting.',21,dim)
+}
+function smallBoard(){
+ let s=rect(0,0,1100,1080,base)+lab(28,34,'MORROW    /    EQUIPMENT INSPECTOR',mint,16)+txt(28,80,'Can you follow the Panel 31 feed?',35)+txt(28,115,'Same two windows in both columns. The amber line supplies Pump 12.',20,dim)
+ for(let j=0;j<=1;j++){
+  enter(2+j)
+  let x=28+530*j
+  s+=rect(x,145,514,56,paper)+txt(x+12,182,j?'Revised route':'Centre lane',24,j?mint:F)+no(x+492,181,fixed()+' cells',20,power,'end')
+  for(let k=0;k<2;k++){
+   let y=209+k*426
+   id=k?30:31;selected=k?pumpKey:'20-31';setCamera()
+   let art=rect(0,0,514,410,deep,line)+rect(12,0,488,352,'url(#grid)')+g(12,0,localMap())
+   art+=L(14,355,500,355)+txt(14,389,[['Three amber bridges cross Panel 29 connections.','The line leaves Panel 30 towards the right.'],['Only the two violet bridges cross the feed area.','The line leaves between the drive and Pump 09.']][j][k],18)
+   s+=g(x,y,art)
+  }
+ }
+ return s
+}
+
+// START_UI
+const get=k=>document.getElementById(k)
+function draw(){
+ let keep=[policy,id,selected,camera,back,ghost]
+ if(comparing){
+  ghost=false;get('frame').innerHTML=svg(board(),1640,1260)
+  enter(keep[0]);[,id,selected,camera,back,ghost]=keep
+ }else get('frame').innerHTML=svg(overview()+inspector())
+ for(let b of document.querySelectorAll('[data-step]'))b.setAttribute('aria-pressed',!comparing&&+b.dataset.step===policy)
+ get('ghost').setAttribute('aria-pressed',ghost&&policy!==0&&!comparing)
+ get('ghost').disabled=policy===0||comparing
+ get('compare').textContent=comparing?'Return':'Compare'
+ get('caption').textContent=comparing?'Choose a schematic to inspect it. The centre lane is the best revised candidate crossing the middle column near Panel 31.':'← → change route while keeping your selection. Select a machine or cable, follow any wired port and use Backspace to return. Old path overlays the balanced route in coral. Only the inspector uses physical metres.'
+}
+function show(i){comparing=false;enter(i,true);draw()}
+function go(c){
+ if(c==='back'){if(back.length)[id,selected,camera]=back.pop()}
+ else if(c.startsWith('node')){let n=+c.slice(4);if(n!==id)inspect(n);else setCamera()}
+ else if(c.startsWith('line')){
+  let k=c.slice(4),e=links.find(l=>l.key===k)
+  if(has(e,id))selected=k;else inspect(e.a,k)
+ }
+ draw()
+}
+document.onclick=e=>{
+ let t=e.target,b=t.closest('[data-case]')
+
+ if(b){show(+b.dataset.case);window.scrollTo(0,0);return}
+ if(t.dataset.step!=null)return show(+t.dataset.step)
+ if(t.id==='compare'){comparing=!comparing;draw();return}
+ if(t.id==='ghost'){ghost=!ghost;draw();return}
+ if(t.id==='pump'||t.id==='feed'){comparing=false;inspect(t.id==='pump'?30:31,t.id==='pump'?pumpKey:'20-31');setCamera();draw();return}
+ let el=t.closest('[data-go]');if(el)go(el.dataset.go)
+}
+document.onkeydown=e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.key==='Escape'){comparing=false;draw();return}
+ if(comparing)return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')show(Math.max(0,Math.min(3,policy+(e.key==='ArrowLeft'?-1:1))))
+ if(e.key==='Backspace'){e.preventDefault();go('back')}
+ if(e.target.dataset.go&&['Enter',' '].includes(e.key)){e.preventDefault();go(e.target.dataset.go)}
+}
+const modeAt=location.hash.slice(1)
+if(location.search.includes('print'))document.body.className='plate'
+enter(3)
+if(modeAt==='small')get('frame').innerHTML=svg(smallBoard(),1100,1080)
+else if(modeAt==='board'){comparing=true;draw()}
+else if(modeAt==='overlay'){ghost=true;draw()}
+else show(modeAt?+modeAt:3)
+})();</script></html>
