@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/first_thrust/deck.gd" id="deck"]
+
+[node name="FirstThrust" type="Node2D"]
+script = ExtResource("deck")
